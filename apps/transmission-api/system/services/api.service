@@ -1,0 +1,18 @@
+[program:api]
+priority=10
+
+autostart=true
+startsecs=2
+startretries=3
+autorestart=true
+
+; user=%(ENV_USERNAME)s
+command=node ./index.js
+
+; logging
+stdout_logfile=/var/log/api.log
+stdout_logfile_backups=0
+
+stderr_logfile=/var/log/api.error
+stderr_logfile_backups=0
+redirect_stderr=true

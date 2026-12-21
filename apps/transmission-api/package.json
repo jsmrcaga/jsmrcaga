@@ -1,0 +1,17 @@
+{
+  "name": "@control/transmission-api",
+  "version": "0.0.0",
+  "description": "",
+  "main": "src/lib/transmission/index.js",
+  "scripts": {
+    "node:test": "node --test './src/test/**/*.test.js'",
+    "test": "docker compose -f .docker/docker-compose.yml run --rm transmission-api npm run node:test"
+  },
+  "keywords": [],
+  "author": "Jo Colina <jo@jocolina.com>",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "fastify": "^5.12.10"
+  }
+}

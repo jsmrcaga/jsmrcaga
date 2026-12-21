@@ -1,0 +1,16 @@
+{
+	"port": 9999,
+	"start_added_torrents": true,
+	"watch_dir_enabled": false,
+	"script_torrent_added_enabled": true,
+	"script_torrent_added_filename": "/etc/transmission/scripts/transmission-added.sh",
+	"script_torrent_done_enabled": true,
+	"script_torrent_done_filename": "/etc/transmission/scripts/transmission-done.sh",
+	"script_torrent_done_seeding_enabled": false,
+	"rpc_authentication_required": false,
+	"rpc_bind_address": "0.0.0.0",
+	"rpc_enabled": true,
+	"rpc_port": 9091,
+	"rpc_url": "/transmission/",
+	"rpc_whitelist_enabled": false
+}
