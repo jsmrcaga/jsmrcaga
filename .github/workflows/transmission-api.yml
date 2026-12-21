@@ -1,0 +1,23 @@
+name: Transmission API/Lib
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - apps/transmission-api/**
+      - .github/workflows/transmission-api.yml
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    name: Test Library
+
+    defaults:
+      run:
+        working-directory: ./apps/transmission-api
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test in Docker
+        run: npm run test
