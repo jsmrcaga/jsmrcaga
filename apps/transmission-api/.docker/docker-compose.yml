@@ -1,0 +1,17 @@
+services:
+  transmission-api:
+    image: jsmrcaga/transmission-api-test
+    build:
+      # Context is relative to this file
+      context: ../
+      # Dockerfile is relative to context
+      dockerfile: .docker/Dockerfile
+      # Monorepo
+      additional_contexts:
+        - monorepo=../../../
+    ports:
+      - 9091:9091
+    volumes:
+      - /app/node_modules
+      # volume is relative to this file too
+      - ../:/app
