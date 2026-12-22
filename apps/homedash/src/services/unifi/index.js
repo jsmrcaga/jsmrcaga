@@ -51,7 +51,7 @@ export class Unifi {
 			throw error;
 		}
 
-		const url = new URL(`${this.local_endpoint}/${path}`);
+		const url = new URL(`${this.local_endpoint}${path}`);
 		if(query && Object.keys(query).length) {
 			for(const [k, v] of Object.entries(query)) {
 				url.searchParams.set(k, v);
