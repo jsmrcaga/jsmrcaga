@@ -1,0 +1,37 @@
+{
+	"api": {
+		"api_key": "super-duper-secret-k3y"
+	},
+	"auth": {
+		"jwt_secret_key": "9a55a70f-0754-4dc1-9087-dbb7bcfdac60"
+	},
+	"oauth": {
+		"clients": [{
+			"name": "Gemini",
+			"client_id": "250450b7-dc98-4879-8330-7fb1ce85fdfc",
+			"client_secret": "b936c146-0141-4cf4-aecb-35b3bb53f756",
+			"redirect_uris": ["https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-74afb624e7cd0761d1f93b47"]
+		}, {
+			"name": "Raycast",
+			"client_id": "raycast_bba6fff0-e375-4aea-ad22-1e5c2e948fc0",
+			"client_secret": "raycast_69df4587-ea66-404f-9ee7-20d44c250d09",
+			"redirect_uris": ["https://raycast.com/redirect?packageName=Jo%20MCP"]
+		}]
+	},
+	"mcp": {
+		"server": {
+			"name": "jsmrcaga/mcp",
+			"version": "v0.0.1"
+		},
+		"tools": {
+			"tasks": {
+				"database": ":memory:"
+			}
+		}
+	},
+	"torrents": {
+		"transmission_url": "http://transmission:9091/transmission/rpc",
+		"movies_dir": "/tmp/movies",
+		"series_dir": "/tmp/series"
+	}
+}

@@ -2,4 +2,10 @@ services:
   app:
     ports:
       - 3000:3000
-    command: ["npm", "run", "local"]
+    environment:
+      CONFIG: ".docker/local/config.json"
+      MCP_AUTH_USERNAME: jsmrcaga
+      MCP_AUTH_PASSWORD: "Tennis15!"
+      MCP_TASKS_DATABASE: '/tmp/db/db.sqlite'
+    command: ["npm", "run", "local", "-w", "apps/mcp"]
+
