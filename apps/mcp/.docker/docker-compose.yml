@@ -3,8 +3,21 @@ services:
     image: jsmrcaga/mcp
     build:
       dockerfile: .docker/Dockerfile
-      context: ..
+      context: ../
+
+      additional_contexts:
+        - monorepo=../../../
 
     volumes:
-      - ..:/app
+      - ..:/app/apps/mcp
       - /app/node_modules
+
+    depends_on:
+      - transmission
+
+  transmission:
+    image: linuxserver/transmission
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
