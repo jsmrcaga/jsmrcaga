@@ -9,3 +9,5 @@ node_modules/
 **/aws.cred
 
 **/.next
+
+jsdoc/
