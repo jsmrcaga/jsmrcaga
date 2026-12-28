@@ -1,67 +1,72 @@
 const fastify = require('fastify');
 const Sentry = require('@sentry/node');
 
-let pino_options = {
-	level: process.env.MCP_LOG_LEVEL,
-	errorKey: 'error',
-	formatters: {
-		level: (label) => ({ level: label })
-	},
+const { add_ajv_formats } = require('@control/lib');
+
+const create_server = ({
+	config,
+	logger,
+	mcp,
+	oauth,
+	token_generator
+}) => {
+	const server = fastify({
+		loggerInstance: logger.pino,
+		// Behind ngrok/Traefik: read X-Forwarded-Proto/Host so OAuth metadata uses the public URL
+		trustProxy: true,
+		ajv: {
+			plugins: [
+				(ajv) => {
+					return add_ajv_formats(ajv);
+				}
+			]
+		}
+	});
+
+	// Allows easy access in subsequent routes
+	server.decorate('config', config);
+	server.decorate('logger', logger);
+	server.decorate('mcp', mcp);
+	server.decorate('oauth', oauth);
+	server.decorate('token_generator', token_generator);
+
+	server.get('/health', (req, reply) => {
+		return {
+			ok: true
+		}
+	});
+
+	server.post('/ping', (req, reply) => {
+		return 'pong';
+	});
+
+	// No prefix: /.well-known/*, /authorize and /token live at the root
+	server.register(require('./routes/oauth'));
+
+	server.register(require('./routes/mcp'), {
+		prefix: '/mcp'
+	})
+
+	server.register(require('./routes/api'), {
+		prefix: '/api'
+	})
+
+	server.setErrorHandler((error, req, reply) => {
+		if(error.code === 'FST_ERR_VALIDATION') {
+			return reply.status(400).send({
+				errors: error.validation
+			});
+		}
+
+		logger.log.error(error);
+		Sentry.captureException(error);
+
+		reply.status(500).send();
+	});
+
+	return server;
 };
 
-// Use pretty logs in local/staging
-if(process.env.NODE_ENV !== 'production') {
-	pino_options = {
-		...pino_options,
-		transport: {
-			target: 'pino-pretty',
-			options: {
-				colorize: true
-			}
-		}
-	};
-}
-
-const server = fastify({
-	logger: pino_options,
-	ajv: {
-		plugins: [
-			(ajv) => {
-				ajv.addFormat('isodate', /\d{4}-[0-1][0-9]-[0-3][0-9]T(0\d|1\d|2[0-3]):[0-5][0-9]:[0-5][0-9].\d{3}Z/);
-				ajv.addFormat('email', /^[a-zA-Z0-9\.\-_]{1,}@[a-zA-Z0-9\.\-_]{1,}\.[a-zA-Z0-9]{2,}$/)
-				return ajv;
-			}
-		]
-	}
-});
-
-server.get('/health', (req, reply) => {
-	return {
-		ok: true
-	}
-});
-
-server.post('/ping', (req, reply) => {
-	return 'pong';
-});
-
-server.register(require('./routes/mcp'), {
-	prefix: '/mcp'
-})
-
-server.setErrorHandler((error, req, reply) => {
-	if(error.code === 'FST_ERR_VALIDATION') {
-		return reply.status(400).send({
-			errors: error.validation
-		});
-	}
-
-	console.error(error);
-	Sentry.captureException(error);
-
-	reply.status(500).send();
-});
-
 module.exports = {
-	server
-}
+	create_server
+};
