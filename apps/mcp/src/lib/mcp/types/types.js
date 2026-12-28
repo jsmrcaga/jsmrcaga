@@ -5,7 +5,7 @@
  * @property {Object} "io.modelcontextprotocol/clientInfo" - The client's info
  * @property {string} "io.modelcontextprotocol/clientInfo".name - The client's name
  * @property {string} "io.modelcontextprotocol/clientInfo".version - The client's version
- * @property {Object} "io.modelcontextprotocol/clientCapabilities" - The client's capabilities
+ * @property {MCPClientCapabilities} "io.modelcontextprotocol/clientCapabilities" - The client's capabilities
  */
 
 /**
@@ -68,4 +68,32 @@
  * @category MCP/Types
  * @typedef {MCPMessageBase & MCPErrorResponsePayload} MCPError
  */
+
+/**
+ * @category MCP/Types
+ * @typedef {Object} MCPClientCapabilities
+ * @property {Object} [elicitation]
+ * @property {Object} elicitation.form
+ * @property {Object} elicitation.url
+ * @property {Object} [roots] - @deprecated
+ * @property {Object} [sampling] - @deprecated
+ */
+
+/**
+ * @category MCP/Types
+ * @type {Object} MCPToolCallResult
+ * @property {Object[]} content
+ * @property {any} [structuredContent]
+ * @property {boolean} [isError]
+ */
+
+/**
+ * @category MCP/Types
+ * @type {Object} MCPToolCallResultAnnotations
+ * @property {('user'|'assistant')[]} [audience]
+ * @property {0|1} [priority]
+ * @property {string} [lastModified] - ISO String
+ */
+
+
 module.exports = {};

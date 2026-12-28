@@ -1,10 +1,17 @@
 const Ajv = require('ajv');
+const { Query } = require('./query');
 const { MCPError } = require('./errors');
+
+const { add_ajv_formats } = require('@control/lib');
+
+let ajv = new Ajv();
+ajv = add_ajv_formats(ajv);
+
 /**
  * @category MCP/Application
  * @class Tool - an MCP tool
  */
-class Tool {
+class Tool extends Query {
 	/**
 	 * @static
 	 * @member {string}
@@ -27,25 +34,27 @@ class Tool {
 	/**
 	 * 
 	 */
-	constructor() {}
+	constructor() {
+		super();
+	}
 
 	/**
 	 * Calls the tool. Async by default
 	 * @param {Object} params - The params passed to the tool
+	 * @param {Client} client - The MCP client
 	 * @return {Promise<void>}
 	 */
-	call(params) {
+	call(params, client) {
 		this.validate_params(params);
-		return this.run(params);
+		return this.run(params, client);
 	}
 
 	/**
 	 * Validates the parameters for the tool against the schema
-	 * @throws If the params are not valid
+	 * @throws {MCPError} If the params are not valid
 	 */
 	validate_params(params) {
 		if(!this.constructor.COMPILED_SCHEMA) {
-			const ajv = new Ajv();
 			this.constructor.COMPILED_SCHEMA = ajv.compile(this.constructor.SCHEMA);
 		}
 
@@ -62,8 +71,10 @@ class Tool {
 	/**
 	 * Runs the tool
 	 * @param {Object} params - The params passed to the tool
+	 * @param {Client} client - The MCP client
+	 * @returns {MCPToolCallResult}
 	 */
-	run(params) {
+	run(params, client) {
 		throw new Error('Tool#run must be overriden');
 	}
 

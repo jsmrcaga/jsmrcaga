@@ -1,8 +1,9 @@
+const { Query } = require('./query');
 /**
  * @category MCP/Application
  * @class Resource - an MCP resource
  */
-class Resource {
+class Resource extends Query {
 	/**
 	 * @static
 	 * @member {string}
