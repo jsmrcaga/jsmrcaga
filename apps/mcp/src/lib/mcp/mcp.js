@@ -1,4 +1,5 @@
 const { Server } = require('./application');
+const { Client } = require('./application');
 const { Tool } = require('./application');
 
 /**
@@ -19,7 +20,11 @@ class MCP {
 		this.name = name;
 		this.version = version;
 
-		this.clients = [];
+		/**
+		 * @member
+		 * @type {Map<string, MCPClient>}
+		 */
+		this.clients = new Map();
 
 		this.tools = {};
 		this.resources = {};
@@ -29,31 +34,51 @@ class MCP {
 		this.server = new Server();
 
 		this.MCP_METHOD_MAP = {
-			'server/discover': (params) => {
+			// Legacy lifecycle (spec 2025-11-25), still used by Gemini
+			'initialize': (params, client) => {
+				const { capabilities } = this.server.discover({
+					tools: this.tools,
+					resources: this.resources,
+					prompts: this.prompts,
+					extensions: this.extensions
+				});
+
+				// Older clients will send capabilities here
+				// Newer clients must send them on each request
+				// @see: https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation#capabilities
+				// const { clientInfo: client_info, capabilities: client_capabilities } = params;
+
+				return {
+					protocolVersion: params.protocolVersion || '2025-11-25',
+					capabilities,
+					serverInfo: { name: this.name, version: this.version }
+				};
+			},
+			'server/discover': (params, client) => {
 				return this.server.discover({
 					supported_versions: [],
 					tools: this.tools,
 					resources: this.resources,
 					prompts: this.prompts,
 					extensions: this.extensions
-				});
+				}, client);
 			},
-			'resources/list': (params) => {
-				return this.server.resource_list(this.resources);
+			'resources/list': (params, client) => {
+				return this.server.resource_list(this.resources, params, client);
 			},
-			'resources/read': (params) => {
-				return this.server.resource_read(this.resources);
+			'resources/read': (params, client) => {
+				return this.server.resource_read(this.resources, params, client);
 			},
-			'resources/templates/list': (params) => {
-				return this.server.resource__template_list(this.resources);
+			'resources/templates/list': (params, client) => {
+				return this.server.resource__template_list(this.resources, params, client);
 			},
-			'tools/list': (params) => {
-				return this.server.tool_list(this.tools);
+			'tools/list': (params, client) => {
+				return this.server.tool_list(this.tools, params, client);
 			},
-			'tools/call': (params) => {
-				return this.server.tool_call(this.tools, params);
+			'tools/call': (params, client) => {
+				return this.server.tool_call(this.tools, params, client);
 			},
-			'subscriptions/listen': (params) => {
+			'subscriptions/listen': (params, client) => {
 				throw new Error('Cannot subscribe just yet');
 			}
 		};
@@ -64,11 +89,15 @@ class MCP {
 	 * @param {MCPMessage} message
 	 * @return {Promise<any>}
 	 */
-	handle(message) {
+	handle(message={}) {
 		const { id, method, params={} } = message;
+		/**
+		 * @type {MCPMessageParamsMeta}
+		 */
 		const { _meta } = params;
 
-		if(!id || !method || !params) {
+
+		if(id === undefined || id === null || !method || !params) {
 			const error = new Error('Invalid MCP message, missing id, method, params');
 			error.received_message = message;
 			return Promise.reject(error);
@@ -80,9 +109,15 @@ class MCP {
 			return Promise.reject(new Error(`Unknown mcp method "${method}"`));
 		}
 
+		const client = new Client({
+			name: _meta?.['io.modelcontextprotocol/clientInfo']?.name,
+			version: _meta?.['io.modelcontextprotocol/clientInfo']?.version,
+			capabilities: _meta?.['io.modelcontextprotocol/clientCapabilities'] ?? {}
+		});
+
 		let result;
 		try {
-			result = handler(params);
+			result = handler(params, client);
 		} catch(error) {
 			return Promise.reject(this.format_error(id, error));
 		}
@@ -116,7 +151,7 @@ class MCP {
 				},
 				...result
 			}
-		}
+		};
 	}
 
 	/**
@@ -130,7 +165,7 @@ class MCP {
 			id,
 			jsonrpc: '2.0',
 			error
-		}
+		};
 	}
 
 	/**

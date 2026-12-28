@@ -30,9 +30,10 @@ class Server {
 	/**
 	 * Responds to "server/discover"
 	 * @param {{ tools: Tool[], resources: Resource[] }} entities - MCP entities
+	 * @param {Client} client - The MCP client
 	 * @return {ServerDiscoverResponse}
 	 */
-	discover({ supported_versions=[], tools={}, resources={}, prompts={}, extensions={} }) {
+	discover({ supported_versions=[], tools={}, resources={}, prompts={}, extensions={} }, client) {
 		const capabilities = {};
 		const has_tools = Object.keys(tools).length;
 		const has_resources = Object.keys(resources).length;
@@ -80,7 +81,7 @@ class Server {
 	/**
 	 * Returns the list of tools and corresponding schemas
 	 */
-	tool_list(tools) {
+	tool_list(tools, params, client) {
 		return {
 			resultType: 'complete',
 			tools: Object.values(tools).map(tool => {
@@ -93,8 +94,9 @@ class Server {
 	 * Performs the tool execution
 	 * @param {Record<string, Tool>} tools - tool map
 	 * @param {Object} params - The arguments of the tool call
+	 * @param {Client} client - The MCP request's client
 	 */
-	tool_call(tools, params) {
+	tool_call(tools, params, client) {
 		const { name, arguments: args } = params;
 		const tool = tools[name];
 
@@ -103,27 +105,27 @@ class Server {
 		}
 
 		// Tool call will validate the params
-		return tool.call(args);
+		return tool.call(args, client);
 	}
 
 	/**
 	 * Lists the resources of this MCP server
 	 */
-	resource_list(resources) {
+	resource_list(resources, params, client) {
 
 	}
 
 	/**
 	 * Reads a resource (executes the read action)
 	 */
-	resource_read(resources, request) {
+	resource_read(resources, params, request) {
 
 	}
 
 	/**
 	 * Returns the list of resource templates
 	 */
-	resource_template_list(resources) {
+	resource_template_list(resources, params, client) {
 
 	}
 }
