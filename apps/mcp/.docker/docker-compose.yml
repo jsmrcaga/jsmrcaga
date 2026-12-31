@@ -5,8 +5,14 @@ services:
       dockerfile: .docker/Dockerfile
       context: ../
 
+      args:
+        NODE_ENV: test
+
       additional_contexts:
         - monorepo=../../../
+
+    environment:
+      NODE_ENV: test
 
     volumes:
       - ..:/app/apps/mcp

@@ -1,5 +1,8 @@
 FROM node:26.12.1-alpine
 
+ARG NODE_ENV=production
+ENV NODE_ENV=$NODE_ENV
+
 WORKDIR /app
 
 COPY --from=monorepo ./package.json ./package-lock.json /app

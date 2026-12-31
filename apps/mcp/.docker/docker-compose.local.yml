@@ -7,5 +7,6 @@ services:
       MCP_AUTH_USERNAME: jsmrcaga
       MCP_AUTH_PASSWORD: "Tennis15!"
       MCP_TASKS_DATABASE: '/tmp/db/db.sqlite'
+      NODE_ENV: test
     command: ["npm", "run", "local", "-w", "apps/mcp"]
 
