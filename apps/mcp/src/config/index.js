@@ -81,6 +81,6 @@ const SCHEMA = {
 	}
 };
 
-const config = new Config({ schema: SCHEMA });
+const config = new Config({ schema: SCHEMA, env_prefix: 'MCP' });
 
 module.exports = { config, Config };
