@@ -68,7 +68,7 @@ resource kubernetes_stateful_set_v1 plex {
 
         container {
           name = local.name
-          image = "plexinc/pms-docker:1.41.6.9685-d301f511a"
+          image = "plexinc/pms-docker:1.43.6.11212-fa660d0cd"
 
           env {
             name = "TZ"
@@ -116,6 +116,56 @@ resource kubernetes_stateful_set_v1 plex {
               container_port = port.value["port"]
               protocol = port.value["protocol"]
             }
+          }
+        }
+
+        # Transmission server to allow
+        # API/MCP calls - available only within the cluster
+        container {
+          name = "transmission"
+          image = "linuxserver/transmission:4.1.5"
+
+          port {
+            container_port = 9091
+          }
+
+          resources {
+            limits = {
+              cpu = "500m"
+              memory = "500Mi"
+            }
+
+            requests = {
+              cpu = "200m"
+              memory = "200Mi"
+            }
+          }
+
+          env {
+            name = "PUID"
+            value = "1000"
+          }
+
+          env {
+            name = "PGID"
+            value = "1000"
+          }
+
+          env {
+            name = "TZ"
+            value = "Europe/Paris"
+          }
+
+          volume_mount {
+            name       = local.nas_volume_name
+            mount_path = "/etc/media/movies"
+            sub_path   = "movies"
+          }
+
+          volume_mount {
+            name       = local.nas_volume_name
+            mount_path = "/etc/media/series"
+            sub_path   = "series"
           }
         }
       }

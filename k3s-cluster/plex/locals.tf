@@ -1,6 +1,7 @@
 locals {
   name = "plex"
   namespace = kubernetes_namespace_v1.plex.metadata[0].name
+  nas_volume_name = "plex-media-nas"
 
   main_storage_class_name = "local-path"
   # taken from
@@ -47,7 +48,7 @@ locals {
     container_path = "/config"
     capacity = "10Gi"
   }, {
-    name = "plex-media-nas"
+    name = local.nas_volume_name
     volume_name = kubernetes_persistent_volume_v1.nas_media_volume.metadata[0].name
     container_path = "/nas"
     capacity = "440Gi"
