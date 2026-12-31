@@ -1,0 +1,67 @@
+name: MCP
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths:
+      - .github/workflows/mcp.yml
+      - apps/mcp/**
+
+  push:
+    tags:
+      - mcp-v*
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm run test -w apps/mcp
+
+
+  build_deploy:
+    needs: [test]
+
+    runs-on: ubuntu-latest
+
+    if: ${{ github.event_name == 'push' }}
+
+    concurrency: deployment
+    environment: production
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: ghcr.io login
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Build image
+        run: |
+          docker build \
+            -f ./apps/mcp/.docker/Dockerfile \
+            --platform="linux/amd64" \
+            -t ghcr.io/jsmrcaga/mcp:${{ github.ref_name }} \
+            -t ghcr.io/jsmrcaga/mcp:latest \
+            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            --label "org.opencontainers.image.description=jsmrcaga/mcp server" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --build-context monorepo=./ \
+            ./apps/mcp
+
+      - name: Push image
+        run: docker push ghcr.io/jsmrcaga/mcp --all-tags
+
+      # Deploy
+      - name: Create kube cluster access config
+        run: echo ${{ secrets.KUBE_CLUSTER_B64_MCP }} | base64 --decode > /tmp/kube.yml
+
+      - name: Update image in statefulset
+        run: |
+          kubectl --kubeconfig /tmp/kube.yml set image \
+            -n mcp \
+            deployment/mcp \
+            mcp=ghcr.io/jsmrcaga/mcp:${{ github.ref_name }}
