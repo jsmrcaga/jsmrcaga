@@ -68,7 +68,7 @@ resource kubernetes_deployment_v1 deployment {
           }
 
           volume_mount {
-            name = kubernetes_persistent_volume_v1.tasks_db.metadata[0].name
+            name = "tasks-db-volume"
             mount_path = "/db/tasks"
           }
 
@@ -93,7 +93,7 @@ resource kubernetes_deployment_v1 deployment {
         }
 
         volume {
-          name = kubernetes_persistent_volume_v1.tasks_db.metadata[0].name
+          name = "tasks-db-volume"
 
           persistent_volume_claim {
             claim_name = kubernetes_persistent_volume_claim_v1.tasks_db_claim.metadata[0].name
