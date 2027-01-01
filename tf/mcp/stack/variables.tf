@@ -33,3 +33,10 @@ variable github {
     token = string
   })
 }
+
+variable mcp {
+  sensitive = true
+  type = object({
+    password = string
+  })
+}

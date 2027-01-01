@@ -16,13 +16,13 @@ locals {
           name          = "Google Gemini"
           client_id     = random_uuid.gemini.result
           client_secret = random_password.gemini.result
-          redirect_uris = ["https://REPLACE_ME_GEMINI_REDIRECT_URI"]
+          redirect_uris = ["https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-3104624884c78969ad051000"]
         },
         {
           name          = "Raycast"
           client_id     = random_uuid.raycast.result
           client_secret = random_password.raycast.result
-          redirect_uris = ["https://raycast.com/redirect?packageName=Extension"]
+          redirect_uris = ["https://raycast.com/redirect?packageName=Homelab"]
         }
       ]
     }
