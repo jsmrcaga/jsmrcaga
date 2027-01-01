@@ -77,10 +77,14 @@ class AddTasks extends Tool {
 
 		const { changes } = Task.insert(tasks);
 
+		const structured_content = {
+			nb_inserted_tasks: changes
+		};
+
 		return this.reply({
 			content: [
 				MCPMessageContent.text(
-					`Inserted ${changes} tasks`,
+					JSON.stringify(structured_content),
 					{
 						annotations: {
 							audience: ['assistant']
@@ -88,9 +92,7 @@ class AddTasks extends Tool {
 					}
 				),
 			],
-			structured_content: {
-				nb_inserted_tasks: changes
-			}
+			structured_content
 		});
 	}
 }
@@ -151,16 +153,21 @@ class UpdateTasks extends Tool {
 			}
 		}
 
+		const structured_content = {
+			nb_updated_tasks: updates,
+			failed_to_update: not_updated
+		};
+
 		return this.reply({
 			content: [
-				MCPMessageContent.text(`Updated ${updates} tasks`, {
-					annotations: { audience: ['assistant'] }
-				})
+				MCPMessageContent.text(
+					JSON.stringify(structured_content),
+					{
+						annotations: { audience: ['assistant'] }
+					}
+				)
 			],
-			structured_content: {
-				nb_updated_tasks: updates,
-				failed_to_update: not_updated
-			}
+			structured_content
 		});
 	}
 }
@@ -207,13 +214,18 @@ class ListTasks extends Tool {
 		const { filters } = params;
 		const tasks = Task.filter(filters);
 
+		const structured_content = { tasks };
+
 		return this.reply({
 			content: [
-				MCPMessageContent.text('Tasks are listed in structured content', {
-					annotations: { audience: ['assistant'] }
-				})
+				MCPMessageContent.text(
+					JSON.stringify(structured_content),
+					{
+						annotations: { audience: ['assistant'] }
+					}
+				)
 			],
-			structured_content: { tasks }
+			structured_content
 		});
 	}
 }

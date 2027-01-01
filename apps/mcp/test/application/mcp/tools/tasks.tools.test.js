@@ -52,6 +52,12 @@ describe('MCP - Tasks - Tools', () => {
 			});
 
 			return mcp.handle(add_task_message).then(response => {
+				expect(response.result.content[0].type).to.eql('text');
+				expect(response.result.content[0].annotations).to.eql({
+					audience: ['assistant']
+				});
+				expect(JSON.parse(response.result.content[0].text)).to.eql(response.result.structuredContent);
+
 				const tasks = Task.all();
 				expect(tasks).to.have.length(1);
 				expect(tasks[0].id).not.to.eql('1234');
@@ -91,7 +97,11 @@ describe('MCP - Tasks - Tools', () => {
 			return mcp.handle(update_task_message).then(response => {
 				expect(response.result.structuredContent.nb_updated_tasks).to.eql(1);
 				expect(response.result.structuredContent.failed_to_update).to.eql([]);
-				expect(response.result.content[0].text).to.eql('Updated 1 tasks');
+				expect(response.result.content[0].type).to.eql('text');
+				expect(response.result.content[0].annotations).to.eql({
+					audience: ['assistant']
+				});
+				expect(JSON.parse(response.result.content[0].text)).to.eql(response.result.structuredContent);
 
 				const tasks = Task.all();
 				// makes sure we did not create anything
@@ -134,7 +144,11 @@ describe('MCP - Tasks - Tools', () => {
 			return mcp.handle(update_task_message).then(response => {
 				expect(response.result.structuredContent.nb_updated_tasks).to.eql(1);
 				expect(response.result.structuredContent.failed_to_update).to.eql([]);
-				expect(response.result.content[0].text).to.eql('Updated 1 tasks');
+				expect(response.result.content[0].type).to.eql('text');
+				expect(response.result.content[0].annotations).to.eql({
+					audience: ['assistant']
+				});
+				expect(JSON.parse(response.result.content[0].text)).to.eql(response.result.structuredContent);
 
 				const tasks = Task.all();
 				// makes sure we did not create anything
@@ -187,6 +201,11 @@ describe('MCP - Tasks - Tools', () => {
 			return mcp.handle(lits_tasks_message).then(response => {
 				expect(response.result.structuredContent).to.have.property('tasks');
 				expect(response.result.structuredContent.tasks).to.have.length(2);
+				expect(response.result.content[0].type).to.eql('text');
+				expect(response.result.content[0].annotations).to.eql({
+					audience: ['assistant']
+				});
+				expect(JSON.parse(response.result.content[0].text)).to.eql(JSON.parse(JSON.stringify(response.result.structuredContent)));
 				const task_ids = response.result.structuredContent.tasks.map(t => t.id).sort();
 				expect(task_ids).to.eql(['task-1', 'task-2']);
 			});
@@ -234,6 +253,11 @@ describe('MCP - Tasks - Tools', () => {
 			return mcp.handle(lits_tasks_message).then(response => {
 				expect(response.result.structuredContent).to.have.property('tasks');
 				expect(response.result.structuredContent.tasks).to.have.length(4);
+				expect(response.result.content[0].type).to.eql('text');
+				expect(response.result.content[0].annotations).to.eql({
+					audience: ['assistant']
+				});
+				expect(JSON.parse(response.result.content[0].text)).to.eql(JSON.parse(JSON.stringify(response.result.structuredContent)));
 				const task_ids = response.result.structuredContent.tasks.map(t => t.id).sort();
 				expect(task_ids).to.eql(['task-1', 'task-2', 'task-3', 'task-4']);
 			});
@@ -268,6 +292,11 @@ describe('MCP - Tasks - Tools', () => {
 			return mcp.handle(lits_tasks_message).then(response => {
 				expect(response.result.structuredContent).to.have.property('tasks');
 				expect(response.result.structuredContent.tasks).to.have.length(1);
+				expect(response.result.content[0].type).to.eql('text');
+				expect(response.result.content[0].annotations).to.eql({
+					audience: ['assistant']
+				});
+				expect(JSON.parse(response.result.content[0].text)).to.eql(JSON.parse(JSON.stringify(response.result.structuredContent)));
 				const task_ids = response.result.structuredContent.tasks.map(t => t.id).sort();
 				expect(task_ids).to.eql(['task-1']);
 			});
