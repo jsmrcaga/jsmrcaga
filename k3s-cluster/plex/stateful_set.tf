@@ -66,6 +66,49 @@ resource kubernetes_stateful_set_v1 plex {
           }
         }
 
+        volume {
+          name = "transmission-config-seed"
+
+          config_map {
+            name = kubernetes_config_map_v1.transmission_config.metadata[0].name
+
+            items {
+              key  = "settings"
+              path = "settings.json"
+            }
+
+            items {
+              key  = "notify-telegram.sh"
+              path = "notify-telegram.sh"
+            }
+          }
+        }
+
+        volume {
+          name = "transmission-config"
+
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.transmission_config.metadata[0].name
+          }
+        }
+
+        init_container {
+          name    = "transmission-config-init"
+          image   = "busybox:1.37"
+          command = ["sh", "-c", "cp /seed/settings.json /config/settings.json && cp /seed/notify-telegram.sh /config/notify-telegram.sh && chmod +x /config/notify-telegram.sh"]
+
+          volume_mount {
+            name       = "transmission-config-seed"
+            mount_path = "/seed"
+            read_only  = true
+          }
+
+          volume_mount {
+            name       = "transmission-config"
+            mount_path = "/config"
+          }
+        }
+
         container {
           name = local.name
           image = "plexinc/pms-docker:1.43.6.11212-fa660d0cd"
@@ -156,6 +199,22 @@ resource kubernetes_stateful_set_v1 plex {
             value = "Europe/Paris"
           }
 
+          env {
+            name  = "HOST_WHITELIST"
+            value = "transmission.plex.svc.cluster.local"
+          }
+
+          env {
+            name  = "PEERPORT"
+            value = tostring(local.transmission_ports.peer_port)
+          }
+
+          env_from {
+            secret_ref {
+              name = kubernetes_secret_v1.transmission_telegram.metadata[0].name
+            }
+          }
+
           volume_mount {
             name       = local.nas_volume_name
             mount_path = "/etc/media/movies"
@@ -166,6 +225,11 @@ resource kubernetes_stateful_set_v1 plex {
             name       = local.nas_volume_name
             mount_path = "/etc/media/series"
             sub_path   = "series"
+          }
+
+          volume_mount {
+            name = "transmission-config"
+            mount_path = "/config"
           }
         }
       }

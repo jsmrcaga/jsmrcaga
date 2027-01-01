@@ -9,6 +9,8 @@ module plex {
   source = "./plex"
 
   plex_claim_token = var.plex.claim_token
+
+  telegram = var.plex.telegram
 }
 
 module atlantis {

@@ -26,25 +26,3 @@ resource kubernetes_service_v1 plex {
     }
   }
 }
-
-resource kubernetes_service_v1 transmission {
-  metadata {
-    name = "transmission"
-    namespace = local.namespace
-  }
-
-  spec {
-    type = "ClusterIP"
-
-    selector = {
-      app = local.name
-    }
-
-    port {
-      name = "transmission-rpc"
-      port = 9091
-      target_port = 9091
-      protocol = "TCP"
-    }
-  }
-}
