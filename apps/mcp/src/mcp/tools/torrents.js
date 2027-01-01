@@ -39,10 +39,16 @@ class AddTorrent extends TransmissionTool {
 			let is_duplicate = !!torrent_duplicate;
 			const { id, name } = torrent_added || torrent_duplicate;
 
+			const structured_content = {
+				torrent_id: id,
+				is_duplicate,
+				name
+			};
+
 			return this.reply({
 				content: [
 					MCPMessageContent.text(
-						'OK, check structured content. The information comes from transmission torrent directly',
+						JSON.stringify(structured_content),
 						{
 							annotations: {
 								audience: ['assistant']
@@ -50,11 +56,7 @@ class AddTorrent extends TransmissionTool {
 						}
 					),
 				],
-				structured_content: {
-					torrent_id: id,
-					is_duplicate,
-					name
-				}
+				structured_content
 			});
 		});
 	}
@@ -76,7 +78,7 @@ class ListTorrents extends TransmissionTool {
 		return this.reply({
 			content: [
 				MCPMessageContent.text(
-					'Ok, check structured content. If required only one, more information is available',
+					JSON.stringify({ torrents }),
 					{
 						annotations: {
 							audience: ['assistant']
@@ -195,7 +197,7 @@ class FindTorrents extends Tool {
 			return this.reply({
 				content: [
 					MCPMessageContent.text(
-						'OK. Returned first 5 results with torrent list in structured content. If only 1 result with only 1 torrent, proceed to downloading',
+						JSON.stringify({ media }),
 						{
 							annotations: {
 								audience: ['assistant']
