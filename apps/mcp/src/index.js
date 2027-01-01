@@ -25,7 +25,7 @@ const transmission_client = new Transmission({
 	rpc_url: config.get('torrents.transmission_url')
 });
 
-const mcp = create_mcp(config, logger);
+const mcp = create_mcp(config, logger, transmission_client);
 
 const token_generator = TokenAuth.get_generator({
 	secret_key: config.get('auth.jwt_secret_key')
