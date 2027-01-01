@@ -37,13 +37,14 @@ describe('Torrents', () => {
 					throw response;
 				}
 
-				assert.deepStrictEqual(response.result.content[0], {
-					text: 'OK, check structured content. The information comes from transmission torrent directly',
-					type: 'text',
-					annotations: {
-						audience: ['assistant']
-					}
+				assert.strictEqual(response.result.content[0].type, 'text');
+				assert.deepStrictEqual(response.result.content[0].annotations, {
+					audience: ['assistant']
 				});
+				assert.deepStrictEqual(
+					JSON.parse(response.result.content[0].text),
+					response.result.structuredContent
+				);
 
 				assert.ok(Object.hasOwnProperty.call(response.result.structuredContent, 'is_duplicate'));
 				assert.ok(Object.hasOwnProperty.call(response.result.structuredContent, 'torrent_id'));
@@ -96,13 +97,14 @@ describe('Torrents', () => {
 					throw response;
 				}
 
-				assert.deepStrictEqual(response.result.content[0], {
-					text: 'Ok, check structured content. If required only one, more information is available',
-					type: 'text',
-					annotations: {
-						audience: ['assistant']
-					}
+				assert.strictEqual(response.result.content[0].type, 'text');
+				assert.deepStrictEqual(response.result.content[0].annotations, {
+					audience: ['assistant']
 				});
+				assert.deepStrictEqual(
+					JSON.parse(response.result.content[0].text),
+					response.result.structuredContent
+				);
 
 				assert.ok(response.result.structuredContent.torrents.length === 2);
 
@@ -134,6 +136,14 @@ describe('Torrents', () => {
 					throw response;
 				}
 
+				assert.strictEqual(response.result.content[0].type, 'text');
+				assert.deepStrictEqual(response.result.content[0].annotations, {
+					audience: ['assistant']
+				});
+				assert.deepStrictEqual(
+					JSON.parse(response.result.content[0].text),
+					response.result.structuredContent
+				);
 				assert.ok(response.result.structuredContent.torrents.length === 1);
 			});
 		});
@@ -238,7 +248,14 @@ describe('Torrents', () => {
 					throw response;
 				}
 
-				assert.strictEqual(response.result.content[0].text, 'OK. Returned first 5 results with torrent list in structured content. If only 1 result with only 1 torrent, proceed to downloading');
+				assert.strictEqual(response.result.content[0].type, 'text');
+				assert.deepStrictEqual(response.result.content[0].annotations, {
+					audience: ['assistant']
+				});
+				assert.deepStrictEqual(
+					JSON.parse(response.result.content[0].text),
+					response.result.structuredContent
+				);
 				assert.ok(response.result.structuredContent.media);
 				assert.ok(response.result.structuredContent.media.length === 5);
 
