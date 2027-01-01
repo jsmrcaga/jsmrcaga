@@ -32,6 +32,10 @@ locals {
     protocol = "UDP"
   }]
 
+  transmission_ports = {
+    peer_port = 51413
+  }
+
   volumes = [{
     name = "plex-media"
     volume_name = kubernetes_persistent_volume_v1.media_volume.metadata[0].name

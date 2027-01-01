@@ -11,6 +11,11 @@ variable pihole {
 variable plex {
 	type = object({
 		claim_token = string
+		telegram = object({
+	    bot_token = string
+	    chat_id = string
+	    topic_id = string
+	  })
 	})
 }
 
