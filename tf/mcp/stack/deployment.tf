@@ -1,6 +1,12 @@
 resource kubernetes_deployment_v1 deployment {
   wait_for_rollout = false
 
+  lifecycle {
+    ignore_changes = [
+      spec[0].template[0].spec[0].container[0].image
+    ]
+  }
+
   metadata {
     namespace = local.namespace
     name = "mcp"
@@ -50,6 +56,21 @@ resource kubernetes_deployment_v1 deployment {
         container {
           name = "mcp"
           image = "hello-world"
+
+          env {
+            name = "CONFIG"
+            value = "/etc/mcp/config.json"
+          }
+
+          env {
+            name = "MCP_AUTH_USERNAME"
+            value = "jsmrcaga"
+          }
+
+          env {
+            name = "MCP_AUTH_PASSWORD"
+            value = var.mcp.password
+          }
 
           port {
             container_port = 3000

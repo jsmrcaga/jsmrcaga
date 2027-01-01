@@ -5,3 +5,7 @@ resource random_password jwt {
 resource random_password api_key {
   length = 32
 }
+
+resource random_password mcp_password {
+	length = 32
+}
