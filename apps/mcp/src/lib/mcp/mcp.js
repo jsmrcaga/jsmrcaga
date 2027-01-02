@@ -1,6 +1,4 @@
-const { Server } = require('./application');
-const { Client } = require('./application');
-const { Tool } = require('./application');
+const { Server, Client, Tool, MCPError } = require('./application');
 
 /**
  * @category MCP
@@ -119,18 +117,26 @@ class MCP {
 		try {
 			result = handler(params, client);
 		} catch(error) {
-			return Promise.reject(this.format_error(id, error));
+			return Promise.reject(this.handle_error(id, error));
 		}
 
 		if(result instanceof Promise) {
 			return result.then(data => {
 				return this.format_response(id, data);
 			}).catch(error => {
-				return this.format_error(id, error);
+				return this.handle_error(id, error);
 			});
 		}
 
 		return Promise.resolve(this.format_response(id, result));
+	}
+
+	handle_error(id, error) {
+		if(!(error instanceof MCPError)) {
+			throw error;
+		}
+
+		return this.format_error(id, error);
 	}
 
 	/**
@@ -172,7 +178,7 @@ class MCP {
 	 * Sends an MCP notification
 	 */
 	notify() {
-
+		throw new Error('mcp.notify is not implemented');
 	}
 
 	/**
@@ -190,7 +196,7 @@ class MCP {
 	 * Registers or creates a new resource
 	 */
 	resource(resource_info) {
-
+		throw new Error('Registering a resource is not implemented');
 	}
 }
 
