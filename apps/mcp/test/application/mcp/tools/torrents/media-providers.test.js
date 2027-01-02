@@ -198,7 +198,7 @@ describe('Media Providers: Stremio / Torrentio', () => {
 		it('gets data from torrentio', () => {
 			scope = nock('https://torrentio.strem.fun')
 
-			scope.get(`/providers=yts,eztv,rarbg,1337x,thepiratebay,kickasstorrents,torrentgalaxy,magnetdl,horriblesubs,nyaasi,tokyotosho,anidex,nekobt,torrent9,ilcorsaronero,mejortorrent,wolfmax4k,cinecalidad,besttorrents%7Cqualityfilter=cam,unknown,480p,720p,scr/stream/movies/${imdb_id}.json`)
+			scope.get(`/providers=yts,eztv,rarbg,1337x,thepiratebay,kickasstorrents,torrentgalaxy,magnetdl,horriblesubs,nyaasi,tokyotosho,anidex,nekobt,torrent9,ilcorsaronero,mejortorrent,wolfmax4k,cinecalidad,besttorrents%7Cqualityfilter=cam,unknown,480p,720p,scr/stream/movie/${imdb_id}.json`)
 				.reply(200, {
 					streams: [{
 						name: 'Torrentio\n4k HDR',

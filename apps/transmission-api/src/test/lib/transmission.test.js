@@ -51,6 +51,7 @@ describe('Transmission Client', () => {
 			}).reply({
 				torrents: [{
 					id: 'torrent-1',
+					name: 'Torrent 1',
 					is_finished: false,
 					eta: 123,
 					percent_complete: 0.45,
@@ -58,6 +59,7 @@ describe('Transmission Client', () => {
 					status: 0,
 				}, {
 					id: 'torrent-2',
+					name: 'Torrent 2',
 					is_finished: true,
 					eta: 0,
 					percent_complete: 1,
@@ -71,6 +73,7 @@ describe('Transmission Client', () => {
 			return transmission.get_all().then(response => {
 				assert.deepStrictEqual([{
 					id: 'torrent-1',
+					name: 'Torrent 1',
 					is_finished: false,
 					eta: 123,
 					percent_complete: 0.45,
@@ -79,6 +82,7 @@ describe('Transmission Client', () => {
 					api_status: 'STOPPED'
 				}, {
 					id: 'torrent-2',
+					name: 'Torrent 2',
 					is_finished: true,
 					eta: 0,
 					percent_complete: 1,
