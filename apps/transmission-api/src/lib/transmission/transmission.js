@@ -172,6 +172,7 @@ class Transmission {
 		return this.rpc_request('torrent_get', {
 			fields: [
 				'id',
+				'name',
 				'is_finished',
 				'eta',
 				'percent_complete',

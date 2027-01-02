@@ -2,7 +2,14 @@
  * @typedef {Object} TorrentInfo
  * @property {string} hash
  * @property {string} name
- * @property {{ quality: string, source: string, codec: string, options: string }} metadata
+ * @property {{
+ * 	quality: string,
+ * 	source: string,
+ * 	codec: string,
+ * 	options: string,
+ * 	size: string,
+ *  provider: string
+ * }} metadata
  */
 
 /**

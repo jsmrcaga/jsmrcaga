@@ -40,6 +40,7 @@ describe('Transmission Client', () => {
 			mock_rpc.expect('torrent_get', {
 				fields: [
 					'id',
+					'name',
 					'is_finished',
 					'eta',
 					'percent_complete',
