@@ -1,4 +1,5 @@
 class MCPError extends Error {
+	name = "MCPError";
 	code = null;
 
 	toJSON() {
@@ -11,6 +12,7 @@ class MCPError extends Error {
 }
 
 class MCPToolNotExistsError extends MCPError {
+	name = "MCPToolNotExistsError";
 	code = -32602;
 
 	constructor(tool_name, ...options) {
