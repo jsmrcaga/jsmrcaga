@@ -5,7 +5,7 @@ const { Logger } = require('@control/lib');
 const { Stremio } = require('../../../../../src/mcp/tools/torrents/media-providers/stremio');
 const { Torrentio } = require('../../../../../src/mcp/tools/torrents/torrent-providers/torrentio');
 
-describe('Stremio / Torrentio', () => {
+describe('Media Providers: Stremio / Torrentio', () => {
 	const logger = Logger.get_logger({ level: 'silent' });
 	let scope;
 
@@ -202,7 +202,7 @@ describe('Stremio / Torrentio', () => {
 				.reply(200, {
 					streams: [{
 						name: 'Torrentio\n4k HDR',
-						title: 'This is an insane string every time',
+						title: 'Crazy String example 1080p WEB-DL DDP5 1 Atmos H 264-SOMEPROVIDER\n👤 1 💾 7.96 GB ⚙️ ThePirateBay\n🇩🇰 / 🇫🇮 / 🇸🇪 / 🇳🇴',
 						infoHash: '8529fdd10e837dc224391730e5a36813f08931dc',
 						fileIdx: 0,
 						behaviorHints: {
@@ -215,7 +215,7 @@ describe('Stremio / Torrentio', () => {
 				.reply(200, {
 					streams: [{
 						name: 'Torrentio\n4k HDR',
-						title: 'This is an insane string every time - but series',
+						title: 'This is an insane string every time - but series - no quality etc',
 						infoHash: '0ab29670-d793-4dce-937c-62ce4117f85a',
 						fileIdx: 0,
 						behaviorHints: {
@@ -225,17 +225,20 @@ describe('Stremio / Torrentio', () => {
 					}]
 				});
 
-			const torrentio = new Torrentio({ logger: new Logger() });
+			const torrentio = new Torrentio({ logger: new Logger({ level: 'silent' }) });
 
 			return torrentio.search({ imdb_id }).then(data => {
 				assert.deepStrictEqual(data, [{
 					hash: '0ab29670-d793-4dce-937c-62ce4117f85a',
-					name: 'This is an insane string every time - but series',
+					name: 'This is an insane string every time - but series - no quality etc',
 					metadata: {
 						quality: '1080p',
 						source: 'WEB-RIP',
 						codec: 'h265',
-						options: 'DA'
+						options: 'DA',
+						peers: 'unknown',
+						provider: 'unknown',
+						size: 'unknown'
 					}
 				}, {
 					hash: '8529fdd10e837dc224391730e5a36813f08931dc',
@@ -244,7 +247,10 @@ describe('Stremio / Torrentio', () => {
 						quality: '4k',
 						source: 'WEB',
 						codec: 'h265',
-						options: 'HDR'
+						options: 'HDR',
+						peers: '1',
+						provider: 'ThePirateBay',
+						size: '7.96 GB'
 					}
 				}]);
 			});

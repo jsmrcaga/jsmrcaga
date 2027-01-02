@@ -1,3 +1,4 @@
+const Crypto = require('node:crypto');
 const { http_fetch } = require('@control/lib');
 const { TorrentProvider } = require('./torrent-provider');
 
@@ -39,8 +40,14 @@ class Torrentio extends TorrentProvider {
 			const { title, infoHash, behaviorHints } = stream;
 			const { bingeGroup, filename } = behaviorHints || {};
 
+			// Title: "Example Theatrical Cut BluRay 1080p DD 5 1 x264-BHDStudio\n👤 1 💾 7.58 GB ⚙️ ThePirateBay\n🇫🇷"
+			const [, info=null] = title.split('👤') ?? [];
+			const [peer_size=null, provider_with_lang=null] = info?.trim().split('⚙️') ?? [];
+			const [provider='unknown'] = provider_with_lang?.trim().split('\n') || [];
+			const [peers='unknown', size='unknown'] = peer_size?.trim().split('💾') ?? []
+
 			// example: torrentio|4k|WEB|h265|HDR
-			const [, quality='unknown', source='unkown', codec='unkown', options='unknown' ] = bingeGroup?.split('|') ?? [];
+			const [, quality='unknown', source='unknown', codec='unknown', options='unknown' ] = bingeGroup?.split('|') ?? [];
 
 			return {
 				hash: infoHash,
@@ -49,7 +56,10 @@ class Torrentio extends TorrentProvider {
 					quality,
 					source,
 					codec,
-					options
+					options,
+					peers: peers.trim(),
+					size: size.trim(),
+					provider: provider.trim()
 				}
 			};
 		});
@@ -59,7 +69,9 @@ class Torrentio extends TorrentProvider {
 	 * Performs a search if type === expected_type.
 	 * If type is not passed, the search is performed anyway.
 	 * Otherwise returns an empty array
-	 * Utility function to make Search easier
+	 * Utility function to make Search easier since we can just pass the
+	 * hint type, and this one returns empty if the types don't match
+	 *
 	 * @param {string} imdb_id
 	 * @param {'movie'|'series'} type
 	 * @param {'movie'|'series'} expected_type
@@ -71,8 +83,29 @@ class Torrentio extends TorrentProvider {
 		}
 
 		const url = this.get_url(imdb_id, type ?? expected_type);
+
+		const search_id = Crypto.randomBytes(6).toString('hex');
+		const search_query = { imdb_id, type };
+		const log_data = {
+			provider: 'torrentio',
+			search_id,
+			search_query,
+			url
+		};
+
+		this.logger.log.info({
+			message: 'Torrents: Performing search',
+			...log_data
+		});
+
 		return http_fetch(url)
 			.then(([res, data]) => {
+				this.logger.log.info({
+					message: 'Torrents: Search finished',
+					item_count: data?.streams?.length ?? 'N?A',
+					...log_data
+				});
+
 				return data.streams;
 			});
 	}

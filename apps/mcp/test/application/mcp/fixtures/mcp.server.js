@@ -20,10 +20,10 @@ const create_test_mcp_server = ({
 	tasks_db_location=':memory:'
 }={}) => {
 	config = config ?? new Config();
-	const logger = Logger.get_logger({ level: 'info' });
+	const logger = new Logger({ level: 'silent' });
 
 	let transmission = transmission_client ?? new Transmission({
-		rpc_url: config?.get('torrents.transmission_url') ?? 'http://transmission:1234/transmission'
+		rpc_url: config?.get('torrents.transmission_url') ?? 'http://transmission:1234/transmission',
 	});
 
 	const mcp_server = create_mcp(config, logger, transmission)

@@ -70,7 +70,7 @@ class ListTorrents extends TransmissionTool {
 		type: 'object',
 		required: [],
 		properties: {
-			torrent_id: { type: ['string', 'number'] }
+			torrent_id: { anyOf: [{ type: 'string' } , { type: 'number' }] }
 		}
 	};
 
@@ -115,7 +115,7 @@ class RemoveTorrent extends TransmissionTool {
 		type: 'object',
 		required: ['torrent_id'],
 		properties: {
-			torrent_id: { type: ['string', 'number'] }
+			torrent_id: { anyOf: [{ type: 'string' } , { type: 'number' }] }
 		}
 	};
 
@@ -141,7 +141,7 @@ class RemoveTorrent extends TransmissionTool {
 
 // Might need to split into FindMedia and FindTorrents
 // if responses are too long
-class FindTorrents extends Tool {
+class FindTorrents extends TransmissionTool {
 	static NAME = 'jo/find-torrents';
 	static DESCRIPTION = 'Finds torrents for the given search';
 
@@ -156,8 +156,9 @@ class FindTorrents extends Tool {
 		}
 	};
 
-	constructor() {
-		super();
+	constructor(params) {
+		super(params);
+
 		this.media_providers = {
 			stremio: new Stremio({ logger: this.logger })
 		};
