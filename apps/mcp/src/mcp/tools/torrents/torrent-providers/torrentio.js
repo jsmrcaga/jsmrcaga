@@ -26,8 +26,7 @@ class Torrentio extends TorrentProvider {
 			throw new Error(`imdb_id and type are required, got: ${imdb_id} ${type}`);
 		}
 
-		let torrentio_type = type === 'movie' ? 'movies' : 'series';
-		return `https://torrentio.strem.fun/providers=yts,eztv,rarbg,1337x,thepiratebay,kickasstorrents,torrentgalaxy,magnetdl,horriblesubs,nyaasi,tokyotosho,anidex,nekobt,torrent9,ilcorsaronero,mejortorrent,wolfmax4k,cinecalidad,besttorrents%7Cqualityfilter=cam,unknown,480p,720p,scr/stream/${torrentio_type}/${imdb_id}.json`
+		return `https://torrentio.strem.fun/providers=yts,eztv,rarbg,1337x,thepiratebay,kickasstorrents,torrentgalaxy,magnetdl,horriblesubs,nyaasi,tokyotosho,anidex,nekobt,torrent9,ilcorsaronero,mejortorrent,wolfmax4k,cinecalidad,besttorrents%7Cqualityfilter=cam,unknown,480p,720p,scr/stream/${type}/${imdb_id}.json`
 	}
 
 	/**

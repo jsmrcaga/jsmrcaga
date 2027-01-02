@@ -215,7 +215,7 @@ describe('Torrents', () => {
 
 			new Array(5).fill(0).forEach((item, index) => {
 				torrentio_scope
-					.get(`/providers=yts,eztv,rarbg,1337x,thepiratebay,kickasstorrents,torrentgalaxy,magnetdl,horriblesubs,nyaasi,tokyotosho,anidex,nekobt,torrent9,ilcorsaronero,mejortorrent,wolfmax4k,cinecalidad,besttorrents%7Cqualityfilter=cam,unknown,480p,720p,scr/stream/movies/t${index}.json`)
+					.get(`/providers=yts,eztv,rarbg,1337x,thepiratebay,kickasstorrents,torrentgalaxy,magnetdl,horriblesubs,nyaasi,tokyotosho,anidex,nekobt,torrent9,ilcorsaronero,mejortorrent,wolfmax4k,cinecalidad,besttorrents%7Cqualityfilter=cam,unknown,480p,720p,scr/stream/movie/t${index}.json`)
 					.reply(200, {
 						streams: [{
 							name: 'Torrentio\n4k HDR',
